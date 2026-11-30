@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第4章 频率响应 · 模电讲义</title>
 <link rel="stylesheet" href="assets/katex/katex.min.css">
-<link rel="stylesheet" href="assets/style.css?v=20261129">
+<link rel="stylesheet" href="assets/style.css?v=20261130">
 </head>
 <body>
 <div class="layout">
@@ -167,7 +167,7 @@
 
 <script src="assets/katex/katex.min.js"></script>
 <script src="assets/katex/auto-render.min.js"></script>
-<script src="assets/common.js?v=20261129"></script>
+<script src="assets/common.js?v=20261130"></script>
 <script>
 (function(){
 function lg(x){ return Math.log10(x); }
@@ -186,16 +186,16 @@ mk('line', {x1:fp.X(2), y1:fp.Y(25), x2:fp.X(6), y2:fp.Y(25), class:'arr-acc', '
 
 /* ---------- RC circuits ---------- */
 var lc = new Sch('lpC'); lc.term(20, 40); lc.R(20, 40, 150, 40, {lab:'R'}); lc.wire(150, 40, 260, 40); lc.node(190, 40); lc.C(190, 40, 190, 120, {lab:'C'}); lc.wire(20, 120, 260, 120); lc.term(20, 120); lc.term(260, 40); lc.term(260, 120); lc.node(190, 120);
-lc.text(14, 85, 'V_i', 't', 'end'); lc.text(266, 85, 'V_o', 't');
+lc.port(20, 40, 120, 'V_i', 'l'); lc.port(260, 40, 120, 'V_o', 'r');
 var hc = new Sch('hpC'); hc.term(20, 40); hc.C(20, 40, 150, 40, {lab:'C'}); hc.wire(150, 40, 260, 40); hc.node(190, 40); hc.R(190, 40, 190, 120, {lab:'R'}); hc.wire(20, 120, 260, 120); hc.term(20, 120); hc.term(260, 40); hc.term(260, 120); hc.node(190, 120);
-hc.text(14, 85, 'V_i', 't', 'end'); hc.text(266, 85, 'V_o', 't');
+hc.port(20, 40, 120, 'V_i', 'l'); hc.port(260, 40, 120, 'V_o', 'r');
 
 /* ---------- RC Bode interactive ---------- */
 var bs = document.getElementById('bode'), mode = 0;
 var pm = new Plot(bs, {x:60, y:15, w:540, h:170}, [0, 7], [-60, 5]);
-pm.axes({yl:'20lg|A_V| / dB', xt:[0, 1, 2, 3, 4, 5, 6, 7], xf:function(v){ return decF(v); }, yt:[-60, -40, -20, 0]});
+pm.axes({yl:'20lg|A_V| / dB', xt:[0, 1, 2, 3, 4, 5, 6, 7], xf:function(v){ return decF(v); }, yt:[-60, -40, -20, 0], xAtBottom:true}); pm.hline(0, 'cvthin');
 var pp = new Plot(bs, {x:60, y:225, w:540, h:140}, [0, 7], [-95, 95]);
-pp.axes({xl:'f / Hz', yl:'φ', xt:[0, 1, 2, 3, 4, 5, 6, 7], xf:function(v){ return decF(v); }, yt:[-90, -45, 45, 90], yf:function(v){ return v + '°'; }});
+pp.axes({xl:'f / Hz', yl:'φ', xt:[0, 1, 2, 3, 4, 5, 6, 7], xf:function(v){ return decF(v); }, yt:[-90, -45, 0, 45, 90], yf:function(v){ return v + '°'; }, xAtBottom:true}); pp.hline(0, 'cvthin');
 function fmtR(v){ var r = Math.pow(10, v); return r >= 1e3 ? (r / 1e3).toPrecision(3) + ' kΩ' : r.toPrecision(3) + ' Ω'; }
 function fmtC(v){ var c = Math.pow(10, v); return c >= 1e-6 ? (c * 1e6).toPrecision(3) + ' μF' : c >= 1e-9 ? (c * 1e9).toPrecision(3) + ' nF' : (c * 1e12).toPrecision(3) + ' pF'; }
 var rcRun = bindSliders(['rcR', 'rcC', 'rcF'], {rcR:fmtR, rcC:fmtC, rcF:function(v){ return fmtF(Math.pow(10, v)); }}, function(v){
@@ -227,7 +227,7 @@ pi.pm(195, 75, '+'); pi.pm(195, 150, '-'); pi.text(195, 117, 'U_{b\'e}', 'ts', '
 
 /* ---------- beta bode ---------- */
 var bp = new Plot('betaB', {x:70, y:15, w:520, h:180}, [3, 10], [-10, 50]);
-bp.axes({xl:'f / Hz', yl:'20lg|β| / dB', xt:[3, 4, 5, 6, 7, 8, 9, 10], xf:function(v){ return decF(v); }, yt:[0, 20, 40]});
+bp.axes({xl:'f / Hz', yl:'20lg|β| / dB', xt:[3, 4, 5, 6, 7, 8, 9, 10], xf:function(v){ return decF(v); }, yt:[0, 20, 40], xAtBottom:true}); bp.hline(0, 'cvthin');
 var b0 = 100, fb = 3e6;
 bp.fn(function(x){ var r = Math.pow(10, x) / fb; return 20 * lg(b0) - 10 * lg(1 + r * r); }, 'cv');
 bp.poly([[3, 40], [lg(fb), 40], [lg(fb) + 2.5, -10]], 'cvdash');
@@ -260,17 +260,17 @@ var he = new Sch('hEq');
 he.vs(60, 70, 60, 140, {lab:'U\'_s', side:'l'}); he.wire(60, 70, 60, 40, 100, 40); he.R(100, 40, 200, 40, {lab:'R'}); he.wire(200, 40, 260, 40); he.node(240, 40);
 he.C(240, 40, 240, 150, {lab:'C', side:'l'}); he.text(262, 100, 'U_{b\'e}', 't'); he.wire(60, 140, 60, 150, 560, 150); he.node(240, 150);
 he.ccs(400, 40, 400, 150, {lab:'g_mU_{b\'e}', side:'l'}); he.wire(400, 40, 560, 40); he.R(500, 40, 500, 150, {lab:'R\'_L'}); he.node(500, 40); he.node(400, 150); he.node(500, 150);
-he.term(560, 40); he.term(560, 150); he.text(568, 100, 'U_o', 't'); he.text(150, 175, '输入回路 = RC 低通', 'tval', 'middle');
+he.term(560, 40); he.term(560, 150); he.port(560, 40, 150, 'U_o', 'r'); he.text(150, 175, '输入回路 = RC 低通', 'tval', 'middle');
 
 /* low-f equivalent */
 var lw = new Sch('lowC');
-lw.vs(40, 90, 40, 170, {lab:'U_s', side:'l'}); lw.wire(40, 90, 40, 50, 60, 50); lw.R(60, 50, 120, 50, {lab:'R_s'}); lw.C(120, 50, 180, 50, {lab:'C_1'}); lw.wire(180, 50, 220, 50);
+lw.vs(40, 90, 40, 170, {lab:'U_s', side:'l'}); lw.wire(40, 90, 40, 50, 60, 50); lw.R(60, 50, 110, 50, {lab:'R_s'}); lw.wire(110, 50, 140, 50); lw.C(140, 50, 190, 50, {lab:'C_1'}); lw.wire(190, 50, 220, 50);
 lw.R(220, 50, 220, 190, {lab:'r_{be}'}); lw.node(220, 50);
 lw.ccs(340, 50, 340, 190, {lab:'βi_b', side:'l'}); lw.wire(340, 50, 420, 50); lw.R(420, 50, 420, 190, {lab:'R_c', side:'l'}); lw.node(420, 50);
 lw.C(420, 50, 500, 50, {lab:'C_{b2}'}); lw.wire(500, 50, 560, 50); lw.R(560, 50, 560, 190, {lab:'R_L'});
 lw.wire(40, 170, 40, 190, 560, 190); lw.node(220, 190); lw.node(340, 190); lw.node(420, 190);
 lw.arrow(230, 66, 230, 90, 'i_b', 'red', 236, 84);
-lw.box(30, 25, 220, 185); lw.box(330, 25, 260, 185); lw.text(140, 220, '输入侧：f_{L1}', 'tblue', 'middle'); lw.text(460, 220, '输出侧：f_{L2}', 'tblue', 'middle');
+lw.box(30, 12, 220, 196); lw.box(330, 12, 260, 196); lw.text(140, 220, '输入侧：f_{L1}', 'tblue', 'middle'); lw.text(460, 220, '输出侧：f_{L2}', 'tblue', 'middle');
 
 /* example full Bode */
 var eb = document.getElementById('exB');
@@ -286,8 +286,8 @@ em.vline(lg(f1)); em.vline(lg(fh)); em.text(lg(f1), 3, 'f_L ≈ 48Hz', 'tval', '
 em.text(4, 37, '中频 34.7 dB', 't', 'middle'); eph.text(4, -170, '中频相位 −180°（反相）', 'ts', 'middle');
 
 /* multistage */
-var mp = new Plot('mult', {x:60, y:15, w:540, h:240}, [4, 8], [-10, 130]);
-mp.axes({xl:'f / Hz', yl:'dB', xt:[4, 5, 6, 7, 8], xf:decF, yt:[0, 40, 80, 120]});
+var mp = new Plot('mult', {x:60, y:15, w:540, h:240}, [4, 8], [-45, 130]);
+mp.axes({xl:'f / Hz', yl:'dB', xt:[4, 5, 6, 7, 8], xf:decF, yt:[0, 40, 80, 120], xAtBottom:true}); mp.hline(0, 'cvthin');
 bindSliders(['nst'], {nst:function(v){ return v + ' 级'; }}, function(v){
   var d = mp.clear(), A1 = 30, fH1 = 1e6;
   for (var n = 1; n <= 4; n++){ (function(n){ mp.fn(function(x){ var r = Math.pow(10, x) / fH1; return n * (A1 - 10 * lg(1 + r * r)); }, n === v.nst ? 'cv' : 'cvthin', 4, 8, 300, d); })(n); }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第3章 场效应管及其放大电路 · 模电讲义</title>
 <link rel="stylesheet" href="assets/katex/katex.min.css">
-<link rel="stylesheet" href="assets/style.css?v=20261129">
+<link rel="stylesheet" href="assets/style.css?v=20261130">
 </head>
 <body>
 <div class="layout">
@@ -217,7 +217,7 @@
 
 <script src="assets/katex/katex.min.js"></script>
 <script src="assets/katex/auto-render.min.js"></script>
-<script src="assets/common.js?v=20261129"></script>
+<script src="assets/common.js?v=20261130"></script>
 <script>
 (function(){
 /* ---------- tree ---------- */
@@ -343,7 +343,7 @@ var fs = new Sch('fetSS'), fm = fs.fet(110, 90, {pins:true});
 fs.line(fm.g[0], fm.g[1], 40, fm.g[1]); fs.term(40, fm.g[1]); fs.line(fm.d[0], fm.d[1], fm.d[0], 30); fs.term(fm.d[0], 30); fs.line(fm.s[0], fm.s[1], fm.s[0], 160); fs.term(fm.s[0], 160);
 fs.arrow(220, 95, 280, 95, '', 'acc'); fs.text(250, 82, '小信号', 'tval', 'middle');
 fs.term(320, 50); fs.text(310, 55, 'g', 'tb', 'end'); fs.term(320, 150); fs.text(310, 155, 's', 'tb', 'end'); fs.pm(330, 70, '+'); fs.pm(330, 132, '-'); fs.text(336, 105, 'u_{gs}', 't');
-fs.text(360, 105, '（开路）', 'ts');
+fs.text(338, 124, '（开路）', 'ts');
 fs.ccs(470, 50, 470, 150, {lab:'g_mu_{gs}', side:'l'}); fs.R(550, 50, 550, 150, {lab:'r_{ds}'}); fs.wire(470, 50, 590, 50); fs.wire(320, 150, 590, 150);
 fs.term(590, 50); fs.text(598, 55, 'd', 'tb'); fs.node(470, 150); fs.node(550, 150); fs.node(550, 50);
 
@@ -352,9 +352,9 @@ var cs = new Sch('cs');
 cs.vs(40, 100, 40, 170, {lab:'u_s', side:'l'}); cs.wire(40, 100, 40, 50, 60, 50); cs.R(60, 50, 130, 50, {lab:'R_s', val:'4k'}); cs.wire(130, 50, 250, 50); cs.term(150, 50);
 cs.R(200, 50, 200, 200, {lab:'R_{g1}//R_{g2}', side:'l'}); cs.node(200, 50); cs.term(250, 50); cs.text(250, 40, 'g', 'tb', 'middle');
 cs.term(250, 130); cs.text(240, 135, 's', 'tb', 'end'); cs.pm(258, 70, '+'); cs.pm(258, 112, '-'); cs.text(262, 95, 'u_{gs}', 't');
-cs.wire(250, 130, 360, 130); cs.R(360, 130, 360, 200, {lab:'R', val:'0.5k'}); cs.ccs(360, 130, 360, 50, {lab:'g_mu_{gs}', side:'l'}); cs.node(360, 130);
+cs.wire(250, 130, 360, 130); cs.R(360, 130, 360, 200, {lab:'R', val:'0.5k'}); cs.ccs(360, 130, 360, 50, {lab:'g_mu_{gs}', side:'r'}); cs.node(360, 130);
 cs.wire(360, 50, 560, 50); cs.R(470, 50, 470, 200, {lab:'R_d', val:'10k'}); cs.R(560, 50, 560, 200, {lab:'R_L', val:'10k'}); cs.node(470, 50); cs.node(470, 200);
-cs.wire(40, 170, 40, 200, 600, 200); cs.node(200, 200); cs.node(360, 200); cs.line(560, 50, 600, 50); cs.term(600, 50); cs.term(600, 200); cs.text(608, 130, 'u_o', 't');
+cs.wire(40, 170, 40, 200, 600, 200); cs.node(200, 200); cs.node(360, 200); cs.line(560, 50, 600, 50); cs.term(600, 50); cs.term(600, 200); cs.port(600, 50, 200, 'u_o', 'r');
 cs.text(150, 40, 'u_i', 't', 'middle'); cs.text(360, 225, 'R 上的电压 = g_mu_{gs}R，使 u_i = u_{gs}(1+g_mR)', 'ts', 'middle');
 
 var cd = new Sch('cd');
@@ -363,7 +363,7 @@ cd.R(200, 50, 200, 190, {lab:'R_{g1}//R_{g2}', side:'l'}); cd.node(200, 50); cd.
 cd.term(330, 50); cd.text(330, 40, 's', 'tb', 'middle'); cd.pm(262, 38, '+'); cd.pm(318, 38, '-'); cd.text(290, 30, 'u_{gs}', 't', 'middle');
 cd.wire(330, 50, 580, 50); cd.ccs(400, 190, 400, 50, {lab:'g_mu_{gs}', side:'l'}); cd.R(470, 50, 470, 190, {lab:'R'}); cd.R(540, 50, 540, 190, {lab:'r_{ds}'});
 cd.node(400, 50); cd.node(470, 50); cd.node(540, 50); cd.wire(40, 160, 40, 190, 580, 190); cd.node(200, 190); cd.node(400, 190); cd.node(470, 190); cd.node(540, 190);
-cd.term(580, 50); cd.term(580, 190); cd.text(588, 125, 'u_o', 't'); cd.text(400, 212, 'd（交流接地）', 'ts', 'middle');
+cd.term(580, 50); cd.term(580, 190); cd.port(580, 50, 190, 'u_o', 'r'); cd.text(400, 212, 'd（交流接地）', 'ts', 'middle');
 
 
 /* ---------- numeric figures for examples ---------- */
@@ -391,9 +391,9 @@ cd.term(580, 50); cd.term(580, 190); cd.text(588, 125, 'u_o', 't'); cd.text(400,
 (function(){
   var s = new Sch('exLamD'), gm = 1.2, rds = 83.3, Rd = 4, ugs = 10, i = gm * ugs, rp = rds * Rd / (rds + Rd), uo = -i * rp;
   s.term(60, 50); s.term(60, 170); s.text(50, 55, 'g', 'tb', 'end'); s.text(50, 175, 's', 'tb', 'end'); s.pm(70, 80, '+'); s.pm(70, 140, '-'); s.text(80, 115, 'u_{gs} = 10 mV', 'tval');
-  s.ccs(250, 50, 250, 170, {lab:'g_mu_{gs}', side:'l'}); s.R(370, 50, 370, 170, {lab:'r_{ds}', val:'83.3kΩ'}); s.R(480, 50, 480, 170, {lab:'R_d', val:'4kΩ'});
-  s.wire(250, 50, 560, 50); s.wire(60, 170, 560, 170); s.node(370, 50); s.node(480, 50); s.node(370, 170); s.node(480, 170); s.term(560, 50); s.term(560, 170);
-  s.text(250, 36, 'd', 'tb', 'middle'); s.text(570, 115, 'u_o = ' + nf3(uo) + ' mV', 'tval');
+  s.ccs(270, 50, 270, 170, {lab:'g_mu_{gs}', side:'l'}); s.R(370, 50, 370, 170, {lab:'r_{ds}', val:'83.3kΩ'}); s.R(480, 50, 480, 170, {lab:'R_d', val:'4kΩ'});
+  s.wire(270, 50, 560, 50); s.wire(60, 170, 560, 170); s.node(370, 50); s.node(480, 50); s.node(370, 170); s.node(480, 170); s.term(560, 50); s.term(560, 170);
+  s.text(270, 36, 'd', 'tb', 'middle'); s.port(560, 50, 170, 'u_o = ' + nf3(uo) + ' mV', 'r', 'tval');
   s.text(240, 196, 'g_mu_{gs} = 1.2 mS × 10 mV = 12 μA', 'tred', 'middle');
   s.arrow(356, 108, 356, 76, '', 'red'); s.text(350, 100, nf3(-uo / rds) + ' μA', 'tred', 'end');
   s.arrow(466, 108, 466, 76, '', 'red'); s.text(460, 100, nf3(-uo / Rd) + ' μA', 'tred', 'end');

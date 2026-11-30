@@ -201,7 +201,7 @@ svg text{font-family:var(--f-body)}
 .tred{fill:var(--red);font-size:13.5px;font-weight:700}
 .tblue{fill:var(--blue);font-size:13.5px;font-weight:700}
 .tamber{fill:var(--amber);font-size:13.5px;font-weight:700}
-.pm{fill:var(--red);font-size:15px;font-weight:700}
+.pm{fill:var(--ink);font-size:15px;font-weight:700}
 .arr-red{stroke:var(--red);stroke-width:2;fill:none;stroke-linecap:round}
 .arr-blue{stroke:var(--blue);stroke-width:2;fill:none;stroke-linecap:round}
 .arr-acc{stroke:var(--accent);stroke-width:2.2;fill:none;stroke-linecap:round}
@@ -319,15 +319,15 @@ sub,sup{font-size:.72em;line-height:0}
 @media (min-width:1400px){
   [data-cols="1"] .layout article{max-width:1120px}
   [data-cols="1"] .lead{max-width:none}
-  [data-cols="1"] .panel:has(> .fig):has(> .ctl,> .btns){display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:repeat(14,auto) 1fr;column-gap:28px;align-items:start}
-  [data-cols="1"] .panel:has(> .fig):has(> .ctl,> .btns) > .fig{grid-column:1;grid-row:1 / -1}
-  [data-cols="1"] .panel:has(> .fig):has(> .ctl,> .btns) > :not(.fig){grid-column:2}
-  [data-cols="1"] .panel:has(> .fig):has(> .ctl,> .btns) .ctl{grid-template-columns:auto minmax(0,1fr)}
-  [data-cols="1"] .panel:has(> .fig):has(> .ctl,> .btns) .ctl output{grid-column:1 / -1;text-align:left;margin-top:-6px}
-  [data-cols="1"] .panel.fig:has(> svg ~ .cap){display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:28px;align-items:center}
-  [data-cols="1"] .panel.fig:has(> svg ~ .cap) > svg{grid-column:1;grid-row:1 / -1}
-  [data-cols="1"] .panel.fig:has(> svg ~ .cap) > .cap{grid-column:2;grid-row:1;margin-top:0}
-  [data-cols="1"] .panel.fig:has(> svg ~ .cap) > .zoomhint{display:none}
+  [data-cols="1"] .panel:has(> .fig):not(:has(> .fig ~ .fig)):has(> .ctl,> .btns){display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:repeat(14,auto) 1fr;column-gap:28px;align-items:start}
+  [data-cols="1"] .panel:has(> .fig):not(:has(> .fig ~ .fig)):has(> .ctl,> .btns) > .fig{grid-column:1;grid-row:1 / -1}
+  [data-cols="1"] .panel:has(> .fig):not(:has(> .fig ~ .fig)):has(> .ctl,> .btns) > :not(.fig){grid-column:2}
+  [data-cols="1"] .panel:has(> .fig):not(:has(> .fig ~ .fig)):has(> .ctl,> .btns) .ctl{grid-template-columns:auto minmax(0,1fr)}
+  [data-cols="1"] .panel:has(> .fig):not(:has(> .fig ~ .fig)):has(> .ctl,> .btns) .ctl output{grid-column:1 / -1;text-align:left;margin-top:-6px}
+  [data-cols="1"] .panel.fig:not(:has(> svg ~ svg)):has(> svg ~ .cap){display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:28px;align-items:center}
+  [data-cols="1"] .panel.fig:not(:has(> svg ~ svg)):has(> svg ~ .cap) > svg{grid-column:1;grid-row:1 / -1}
+  [data-cols="1"] .panel.fig:not(:has(> svg ~ svg)):has(> svg ~ .cap) > .cap{grid-column:2;grid-row:1;margin-top:0}
+  [data-cols="1"] .panel.fig:not(:has(> svg ~ svg)):has(> svg ~ .cap) > .zoomhint{display:none}
 }
 
 /* main figure showing the numbers of an open derivation */

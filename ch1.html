@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第1章 半导体二极管 · 模电讲义</title>
 <link rel="stylesheet" href="assets/katex/katex.min.css">
-<link rel="stylesheet" href="assets/style.css?v=20261129">
+<link rel="stylesheet" href="assets/style.css?v=20261130">
 </head>
 <body>
 <div class="layout">
@@ -325,7 +325,7 @@
 
 <script src="assets/katex/katex.min.js"></script>
 <script src="assets/katex/auto-render.min.js"></script>
-<script src="assets/common.js?v=20261129"></script>
+<script src="assets/common.js?v=20261130"></script>
 <script>
 (function(){
 /* ---------- signals ---------- */
@@ -569,7 +569,7 @@ var c1 = new Sch('clip1');
 c1.term(20, 50); c1.R(20, 50, 130, 50, {lab:'R'}); c1.wire(130, 50, 280, 50); c1.node(170, 50); c1.term(280, 50);
 c1.D(170, 50, 170, 110, {lab:'D', side:'l'}); c1.bat(170, 125, 170, 175, {lab:'8V', side:'l'}); c1.line(170, 110, 170, 125);
 c1.term(20, 185); c1.wire(20, 185, 280, 185); c1.node(170, 185); c1.term(280, 185); c1.line(170, 175, 170, 185);
-c1.text(14, 120, 'u_i', 't', 'end'); c1.text(290, 120, 'u_o', 't'); c1.pm(20, 70, '+'); c1.pm(20, 165, '-'); c1.pm(280, 70, '+'); c1.pm(280, 165, '-');
+c1.port(20, 50, 185, 'u_i', 'l'); c1.port(280, 50, 185, 'u_o', 'r');
 var cw1 = new Plot('clipw1', {x:50, y:20, w:560, h:210}, [0, 4 * Math.PI], [-21, 21]);
 cw1.axes({xl:'ωt', yl:'u / V', yt:[-20, -10, 10, 20], xt:[]});
 bindSliders(['cA', 'cE'], {cA:function(v){ return v + ' V'; }, cE:function(v){ return v + ' V'; }}, function(v){
@@ -583,7 +583,7 @@ c2.term(20, 40); c2.R(20, 40, 110, 40, {lab:'R'}); c2.wire(110, 40, 310, 40); c2
 c2.D(160, 40, 160, 100, {lab:'D_1', side:'l'}); c2.line(160, 100, 160, 120); c2.bat(160, 120, 160, 170, {lab:'3V', side:'l'});
 c2.D(250, 100, 250, 40, {lab:'D_2'}); c2.line(250, 100, 250, 120); c2.bat(250, 170, 250, 120, {lab:'3V'});
 c2.term(20, 195); c2.wire(20, 195, 310, 195); c2.line(160, 170, 160, 195); c2.line(250, 170, 250, 195); c2.node(160, 195); c2.node(250, 195); c2.term(310, 195);
-c2.text(14, 122, 'u_i', 't', 'end'); c2.text(318, 122, 'u_o', 't');
+c2.port(20, 40, 195, 'u_i', 'l'); c2.port(310, 40, 195, 'u_o', 'r');
 var cw2 = new Plot('clipw2', {x:50, y:20, w:560, h:210}, [0, 4 * Math.PI], [-20, 20]);
 cw2.axes({xl:'ωt', yl:'u / V', yt:[-18, -3, 3, 18], xt:[]});
 cw2.fn(function(t){ return 18 * Math.sin(t); }, 'cvdash'); cw2.fn(function(t){ return Math.max(-3, Math.min(3, 18 * Math.sin(t))); }, 'cv');
@@ -624,7 +624,7 @@ var zc = new Sch('zCir');
 zc.term(20, 50); zc.R(20, 50, 130, 50, {lab:'R', val:'限流'}); zc.wire(130, 50, 290, 50); zc.node(180, 50); zc.node(250, 50); zc.term(290, 50);
 zc.Z(180, 170, 180, 50, {lab:'D_Z', side:'l'}); zc.R(250, 50, 250, 170, {lab:'R_L', side:'l'});
 zc.term(20, 170); zc.wire(20, 170, 290, 170); zc.node(180, 170); zc.node(250, 170); zc.term(290, 170);
-zc.text(14, 115, 'U_I', 't', 'end'); zc.text(296, 115, 'U_o', 't');
+zc.port(20, 50, 170, 'U_I', 'l'); zc.port(290, 50, 170, 'U_o', 'r');
 zc.arrow(55, 72, 100, 72, 'I_R', 'red', 70, 90); zc.arrow(198, 85, 198, 125, 'I_Z', 'red', 204, 140); zc.arrow(272, 85, 272, 125, 'I_L', 'red', 278, 145);
 zc.text(160, 205, '阴极接高电位（反接）', 'ts', 'middle');
 
@@ -635,7 +635,7 @@ zc.text(160, 205, '阴极接高电位（反接）', 'ts', 'middle');
   z.term(20, 50); z.R(20, 50, 130, 50, {lab:'R', val:'500Ω'}); z.wire(130, 50, 380, 50); z.node(180, 50); z.node(320, 50); z.term(380, 50);
   z.Z(180, 170, 180, 50, {lab:'D_Z', val:'6V', side:'l'}); z.R(320, 50, 320, 170, {lab:'R_L', val:'1kΩ'});
   z.term(20, 170); z.wire(20, 170, 380, 170); z.node(180, 170); z.node(320, 170); z.term(380, 170);
-  z.text(14, 115, 'U_I = 12 V', 'tval', 'end'); z.text(386, 115, 'U_o = 6 V', 'tval');
+  z.port(20, 50, 170, 'U_I = 12 V', 'l', 'tval'); z.port(380, 50, 170, 'U_o = 6 V', 'r', 'tval');
   z.arrow(50, 66, 100, 66, '', 'red'); z.text(75, 86, 'I_R = 12 mA', 'tred', 'middle');
   z.arrow(198, 85, 198, 125, '', 'red'); z.text(204, 140, 'I_Z = 6 mA', 'tred');
   z.arrow(302, 85, 302, 125, '', 'red'); z.text(296, 100, 'I_L = 6 mA', 'tred', 'end');

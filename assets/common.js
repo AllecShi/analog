@@ -63,7 +63,14 @@ Sch.prototype = {
   node: function(x, y){ return mk('circle', {cx:x, cy:y, r:3.2, class:'node'}, this.g); },
   term: function(x, y){ return mk('circle', {cx:x, cy:y, r:3.8, class:'term'}, this.g); },
   pm: function(x, y, s){ var t = mk('text', {x:x, y:y + 5, class:'pm', 'text-anchor':'middle'}, this.g); t.textContent = s === '-' ? '−' : s; return t; },
-  gnd: function(x, y){ this.line(x, y, x, y + 8); this.line(x - 11, y + 8, x + 11, y + 8); this.line(x - 7, y + 12, x + 7, y + 12); this.line(x - 3, y + 16, x + 3, y + 16); },
+  /* ground, drawn as in the courseware: short stem + thick bar */
+  gnd: function(x, y){ this.line(x, y, x, y + 9); mk('line', {x1:x - 11, y1:y + 9, x2:x + 11, y2:y + 9, class:'w2', style:'stroke-width:3.6'}, this.g); },
+  /* two-terminal port: + beside the upper terminal, − beside the lower one, name in between (side 'l' = input on the left, 'r' = output on the right) */
+  port: function(x, y1, y2, lab, side, cls){
+    var d = side === 'l' ? -1 : 1;
+    this.pm(x + d * 14, y1 - 2, '+'); this.pm(x + d * 14, y2 - 2, '-');
+    if (lab) rtext(this.g, x + d * 8, (y1 + y2) / 2 + 5, lab, cls || 't', d < 0 ? 'end' : 'start');
+  },
   arrow: function(x1, y1, x2, y2, lab, color, lx, ly){
     color = color || 'red';
     mk('line', {x1:x1, y1:y1, x2:x2, y2:y2, class:'arr-' + color, 'marker-end':this.mk[color === 'acc' ? 'acc' : color]}, this.g);
@@ -112,7 +119,7 @@ Sch.prototype = {
   },
   /* AC / signal source: first point is + */
   vs: function(x1, y1, x2, y2, o){
-    var r = this._two(x1, y1, x2, y2, 30, function(g){ mk('circle', {cx:0, cy:0, r:15, class:'body'}, g); mk('path', {d:'M-8,0 C-5,-9 -1,-9 0,0 S5,9 8,0', class:'w', transform:'rotate(-90)'}, g); }, o, 16);
+    var r = this._two(x1, y1, x2, y2, 30, function(g){ mk('circle', {cx:0, cy:0, r:15, class:'body'}, g); mk('line', {x1:-15, y1:0, x2:15, y2:0, class:'w'}, g); }, o, 16);
     var px = -r.uy, py = r.ux;
     this.pm(r.mx - r.ux * 22 + px * 12, r.my - r.uy * 22 + py * 12, '+');
     this.pm(r.mx + r.ux * 22 + px * 12, r.my + r.uy * 22 + py * 12, '-');
@@ -124,18 +131,26 @@ Sch.prototype = {
       var a = mk('text', {x:-8, y:5, class:'pm', 'text-anchor':'middle', transform:'rotate(90 -8 0)'}, g); a.textContent = '+';
       var b = mk('text', {x:8, y:5, class:'pm', 'text-anchor':'middle', transform:'rotate(90 8 0)'}, g); b.textContent = '−'; }, o, 16);
   },
-  /* dependent current source: diamond, arrow from first point toward second */
+  /* dependent current source (courseware symbol): diamond with a line across it; the current direction
+     (first point -> second) is a separate arrow beside the body, on the label side */
   ccs: function(x1, y1, x2, y2, o){
-    return this._two(x1, y1, x2, y2, 30, function(g){ mk('path', {d:'M-15,0 L0,-13 L15,0 L0,13 Z', class:'body'}, g); mk('line', {x1:-8, y1:0, x2:8, y2:0, class:'w', 'marker-end':''}, g); mk('path', {d:'M8,0 L2,-4 L2,4 Z', class:'solid'}, g); }, o, 14);
+    var r = this._two(x1, y1, x2, y2, 30, function(g){ mk('path', {d:'M-15,0 L0,-13 L15,0 L0,13 Z', class:'body'}, g); mk('line', {x1:0, y1:-13, x2:0, y2:13, class:'w'}, g); }, o, 34);
+    this._dir(r); return r;
+  },
+  _dir: function(r){
+    var nx, ny; if (r.vert){ nx = r.side === 'l' ? -1 : 1; ny = 0; } else { nx = 0; ny = r.side === 'b' ? 1 : -1; }
+    var cx = r.mx + nx * 23, cy = r.my + ny * 23;
+    mk('line', {x1:cx - r.ux * 13, y1:cy - r.uy * 13, x2:cx + r.ux * 13, y2:cy + r.uy * 13, class:'w', 'marker-end':this.mk.ink}, this.g);
   },
   /* dependent voltage source: diamond with + toward first point */
   ccvs: function(x1, y1, x2, y2, o){
     return this._two(x1, y1, x2, y2, 30, function(g){ mk('path', {d:'M-15,0 L0,-13 L15,0 L0,13 Z', class:'body'}, g);
-      var a = mk('text', {x:-6, y:5, class:'pm', 'text-anchor':'middle', transform:'rotate(90 -6 0)'}, g); a.textContent = '+';
-      var b = mk('text', {x:7, y:5, class:'pm', 'text-anchor':'middle', transform:'rotate(90 7 0)'}, g); b.textContent = '−'; }, o, 14);
+      mk('path', {d:'M-9,0 L-3,0 M-6,-3 L-6,3 M7,-3 L7,3', class:'w', style:'stroke-width:1.5'}, g); }, o, 14);
   },
+  /* independent current source (courseware symbol): circle with a line across it + separate direction arrow */
   isrc: function(x1, y1, x2, y2, o){
-    return this._two(x1, y1, x2, y2, 30, function(g){ mk('circle', {cx:0, cy:0, r:15, class:'body'}, g); mk('line', {x1:-8, y1:0, x2:5, y2:0, class:'w'}, g); mk('path', {d:'M9,0 L2,-4.5 L2,4.5 Z', class:'solid'}, g); }, o, 16);
+    var r = this._two(x1, y1, x2, y2, 30, function(g){ mk('circle', {cx:0, cy:0, r:15, class:'body'}, g); mk('line', {x1:0, y1:-15, x2:0, y2:15, class:'w'}, g); }, o, 34);
+    this._dir(r); return r;
   },
   /* diode: first point = anode */
   D: function(x1, y1, x2, y2, o){
@@ -151,7 +166,7 @@ Sch.prototype = {
   /* NPN/PNP: (x,y) = middle of base bar. pins: b (left), c (top), e (bottom). o.pnp, o.lab, o.flip (mirror: base on right) */
   bjt: function(x, y, o){
     o = o || {}; var s = o.flip ? -1 : 1, g = this.g;
-    if (o.circle !== false) mk('circle', {cx:x + 8 * s, cy:y, r:22, class:'body', style:'fill:none'}, g);
+    if (o.circle === true) mk('circle', {cx:x + 8 * s, cy:y, r:22, class:'body', style:'fill:none'}, g);
     this.line(x - 22 * s, y, x, y);
     mk('line', {x1:x, y1:y - 13, x2:x, y2:y + 13, class:'w2'}, g);
     this.line(x, y - 6, x + 16 * s, y - 18); this.line(x + 16 * s, y - 18, x + 16 * s, y - 34);

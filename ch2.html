@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第2章 BJT 及其放大电路 · 模电讲义</title>
 <link rel="stylesheet" href="assets/katex/katex.min.css">
-<link rel="stylesheet" href="assets/style.css?v=20261129">
+<link rel="stylesheet" href="assets/style.css?v=20261130">
 </head>
 <body>
 <div class="layout">
@@ -313,7 +313,7 @@ Q(40μA, 3.2mA, 5.6V)，<b>放大区</b>。在上面的交互图里把 \(R_b\) �
 
 <script src="assets/katex/katex.min.js"></script>
 <script src="assets/katex/auto-render.min.js"></script>
-<script src="assets/common.js?v=20261129"></script>
+<script src="assets/common.js?v=20261130"></script>
 <script>
 (function(){
 /* ---------- structure ---------- */
@@ -397,6 +397,15 @@ var ip = new Plot('inC', {x:40, y:20, w:260, h:180}, [0, 0.9], [0, 80]);
 ip.axes({xl:'u_{BE}/V', yl:'i_B/μA', xt:[0.5, 0.7], yt:[40, 80]}); ip.fn(function(u){ return IS * Math.exp(u / 0.026) * 1e6; }, 'cv');
 ip.rect(0, 0, 0.5, 80, 'zone'); ip.text(0.25, 70, '死区', 'ts', 'middle');
 function icf(u, ibuA, beta){ return beta * ibuA / 1000 * (1 - Math.exp(-u / 0.25)) * (1 + u / 120); }
+/* pick the first label spot (data coords, lower-left of the text) whose box no curve passes through.
+   fs: curve functions y = f(u); w, h: text box size in data units */
+function freeSpot(cands, fs, w, h){
+  for (var i = 0; i < cands.length; i++){ var c = cands[i], ok = true;
+    for (var k = 0; k <= 8 && ok; k++){ var u = c[0] + w * k / 8;
+      fs.forEach(function(f){ var y = f(u); if (y > c[1] - h * 0.35 && y < c[1] + h) ok = false; }); }
+    if (ok) return c; }
+  return cands[0];
+}
 var op = new Plot('outC', {x:40, y:20, w:260, h:180}, [0, 12], [0, 5]);
 op.axes({xl:'u_{CE}/V', yl:'i_C/mA', xt:[4, 8, 12], yt:[2, 4]});
 op.rect(0, 0, 0.8, 5, 'zone-red'); op.rect(0, 0, 12, 0.12, 'zone');
@@ -443,9 +452,9 @@ ceDraw('ceCir');
 
 /* ---------- dong & jing ---------- */
 var dj = document.getElementById('dongjing'), biased = true;
-var djIn = new Plot(dj, {x:40, y:20, w:260, h:200}, [-0.1, 0.9], [0, 80]);
+var djIn = new Plot(dj, {x:40, y:20, w:260, h:200}, [-0.1, 0.9], [0, 100]);
 djIn.axes({xl:'u_{BE}/V', yl:'i_B/μA', xt:[0.5, 0.7], yt:[20, 40, 60]}); djIn.fn(function(u){ return IS * Math.exp(u / 0.026) * 1e6; }, 'cv', -0.1, 0.9);
-var djT = new Plot(dj, {x:370, y:20, w:250, h:200}, [0, 4 * Math.PI], [0, 80]);
+var djT = new Plot(dj, {x:370, y:20, w:250, h:200}, [0, 4 * Math.PI], [0, 100]);
 djT.axes({xl:'ωt', yl:'i_B/μA', xt:[], yt:[20, 40, 60]});
 function djDraw(){
   var A = +document.getElementById('uiA').value; document.querySelector('output[for="uiA"]').textContent = (A * 1000).toFixed(0) + ' mV';
@@ -453,9 +462,9 @@ function djDraw(){
   var ib = function(u){ return Math.min(90, IS * Math.exp(u / 0.026) * 1e6); };
   mk('rect', {x:djIn.X(U0 - A), y:djIn.b.y, width:djIn.X(U0 + A) - djIn.X(U0 - A), height:djIn.b.h, class:'zone-red', style:'opacity:.6'}, d1);
   djIn.fn(function(u){ return ib(u); }, 'cv3', U0 - A, U0 + A, 50, d1);
-  djIn.dot(U0, ib(U0), d1); djIn.text(U0, -12, biased ? 'Q：0.7V' : 'Q：0V', 'tred', 'middle', d1);
+  djIn.dot(U0, ib(U0), d1); djIn.text(U0, -16, biased ? 'Q：0.7V' : 'Q：0V', 'tred', 'middle', d1);
   djT.fn(function(t){ return ib(U0 + A * Math.sin(t)); }, 'cv3', 0, 4 * Math.PI, 300, d2);
-  djT.text(2 * Math.PI, -12, biased ? 'i_B 随信号变化，信号传过去了' : 'i_B ≡ 0，信号丢失', biased ? 'tval' : 'tred', 'middle', d2);
+  djT.text(2 * Math.PI, -16, biased ? 'i_B 随信号变化，信号传过去了' : 'i_B ≡ 0，信号丢失', biased ? 'tval' : 'tred', 'middle', d2);
 }
 document.getElementById('uiA').addEventListener('input', djDraw);
 document.getElementById('biasOn').onclick = function(){ biased = true; this.classList.add('on'); document.getElementById('biasOff').classList.remove('on'); djDraw(); };
@@ -477,7 +486,7 @@ ac.wire(ta.c[0], ta.c[1], ta.c[0], 50, 420, 50); ac.node(ta.c[0], 50); ac.node(3
 ac.R(300, 50, 300, 200, {lab:'R_c'}); ac.wire(ta.c[0], 50, 300, 50); ac.R(380, 50, 380, 200, {lab:'R_L'}); ac.node(380, 50); ac.term(420, 50);
 ac.line(ta.e[0], ta.e[1], ta.e[0], 200); ac.wire(40, 200, 420, 200); ac.term(40, 200); ac.term(420, 200); ac.gnd(ta.e[0], 200);
 ac.node(140, 200); ac.node(300, 200); ac.node(380, 200);
-ac.text(34, 160, 'u_i', 't', 'end'); ac.text(428, 130, 'u_o', 't'); ac.text(340, 230, 'R_L\' = R_c // R_L', 'tval', 'middle');
+ac.port(40, 110, 200, 'u_i', 'l'); ac.port(420, 50, 200, 'u_o', 'r'); ac.text(340, 230, 'R_L\' = R_c // R_L', 'tval', 'middle');
 
 /* ---------- example circuits ---------- */
 var e1 = new Sch('ex1'), t1 = e1.bjt(230, 150, {lab:'T'});
@@ -503,8 +512,13 @@ bindSliders(['Rb', 'Rc'], {Rb:function(v){ return v + ' kΩ'; }, Rc:function(v){
   var IB = (VCC - 0.7) / v.Rb * 1000, U = solveQ(IB, v.Rc), IC = (VCC - U) / v.Rc, d = lp.clear();
   lp.fn(function(u){ return icf(u, IB, BETA); }, 'cv2', 0, 13, 300, d);
   lp.poly([[0, VCC / v.Rc], [VCC, 0]], 'cv', d);
-  lp.text(VCC - 0.3, 0.8, '(V_{CC}, 0)', 'tval', 'end', d); if (VCC / v.Rc < 8.8) lp.text(0.6, VCC / v.Rc + 0.5, '(0, V_{CC}/R_c)', 'tval', 'start', d);
-  lp.dot(U, IC, d); lp.text(U + 0.25, IC + 0.45, 'Q', 'tred', 'start', d);
+  var fam = [20, 40, 60, 80, 100].map(function(ib){ return function(u){ return icf(u, ib, BETA); }; });
+  var curves = fam.concat([function(u){ return icf(u, IB, BETA); }, function(u){ return VCC / v.Rc * (1 - u / VCC); }]);
+  lp.text(VCC - 0.3, 0.8, '(V_{CC}, 0)', 'tval', 'end', d);
+  if (VCC / v.Rc < 8.8){ var y0 = VCC / v.Rc, sp = freeSpot([[1.4, y0 + 0.35], [1.4, y0 + 1.1], [1.4, y0 + 1.8], [2.2, y0 + 0.35], [1.4, y0 - 1.0]], curves, 3.0, 0.5);
+    lp.text(sp[0], sp[1], '(0, V_{CC}/R_c)', 'tval', 'start', d); mk('line', {x1:lp.X(sp[0]) - 3, y1:lp.Y(sp[1] + 0.2), x2:lp.X(0) + 4, y2:lp.Y(y0), class:'cvdash'}, d); }
+  lp.dot(U, IC, d); var q = freeSpot([[U + 0.25, IC + 0.25], [U + 0.25, IC - 0.75], [U - 0.8, IC + 0.25], [U - 0.8, IC - 0.75], [U + 0.25, IC + 0.9]], curves, 0.45, 0.45);
+  lp.text(q[0], q[1], 'Q', 'tred', 'start', d);
   var sat = U < 0.8, st = sat ? ['饱和区', 'var(--red)'] : ['放大区', 'var(--blue)'];
   document.getElementById('qOut').innerHTML = '<span>I_BQ = ' + IB.toFixed(1) + ' μA</span><span>I_CQ = ' + IC.toFixed(2) + ' mA</span><span>U_CEQ = ' + U.toFixed(2) + ' V</span><span class="state" style="color:' + st[1] + '">' + st[0] + '</span>' + (sat ? '<span>βI_B = ' + (BETA * IB / 1000).toFixed(1) + ' mA 已超过 V_CC/R_c = ' + (VCC / v.Rc).toFixed(1) + ' mA</span>' : '');
 });
@@ -538,7 +552,10 @@ function distRun(){
   function uce(t){ var ib = IBQ + Ibm * Math.sin(t), ic = ib <= 0 ? 0 : BETA * ib / 1000, u = UCEQ - (ic - ICQ) * RLp; return Math.max(0.3, Math.min(Umax, u)); }
   var ups = [], lo = 99, hi = -99; for (var k = 0; k <= 200; k++){ var u = uce(k / 200 * 2 * Math.PI); lo = Math.min(lo, u); hi = Math.max(hi, u); }
   dpl.poly([[lo, ICQ + (UCEQ - lo) / RLp], [hi, ICQ + (UCEQ - hi) / RLp]], 'cv3', d1);
-  dpl.dot(UCEQ, ICQ, d1); dpl.text(UCEQ + 0.3, ICQ + 0.5, 'Q', 'tred', 'start', d1);
+  dpl.dot(UCEQ, ICQ, d1);
+  /* the family is too dense for a label between curves: put Q above the family and draw a leader to the dot */
+  var qx = Math.min(11.5, UCEQ + 0.4), qy = 7.6; dpl.text(qx, qy, 'Q', 'tred', 'start', d1);
+  mk('line', {x1:dpl.X(qx) + 2, y1:dpl.Y(qy) + 3, x2:dpl.X(UCEQ) + 2, y2:dpl.Y(ICQ) - 6, class:'cvdash'}, d1);
   dw.fn(function(t){ return uce(t) - UCEQ; }, 'cv', 0, 4 * Math.PI, 300, d2);
   dw.fn(function(t){ var ib = IBQ + Ibm * Math.sin(t); return -(BETA * ib / 1000 - ICQ) * RLp; }, 'cvdash', 0, 4 * Math.PI, 300, d2);
   var ideal = BETA * Ibm / 1000 * RLp, cutTop = IBQ - Ibm < 0, satBot = UCEQ - ideal < 0.3, msg, col;
@@ -562,15 +579,15 @@ hm.term(330, 50); hm.text(320, 55, 'b', 'tb', 'end'); hm.R(330, 50, 330, 160, {l
 hm.line(450, 160, 450, 175); hm.text(462, 182, 'e', 'tb');
 hm.term(560, 50); hm.text(570, 55, 'c', 'tb'); hm.ccs(520, 50, 520, 160, {lab:'βi_b', side:'l'}); hm.line(520, 50, 560, 50); hm.line(560, 50, 560, 160);
 hm.arrow(345, 40, 345, 70, 'i_b', 'red', 352, 60); hm.arrow(540, 30, 540, 45, '', 'red'); hm.text(546, 32, 'i_c', 'tred');
-hm.text(390, 110, 'u_{be} = i_b r_{be}', 'ts');
+hm.text(340, 196, 'u_{be} = i_b r_{be}', 'ts');
 
 var ss = new Sch('ceSS');
 ss.vs(40, 90, 40, 170, {lab:'u_s', side:'l'}); ss.wire(40, 90, 40, 50, 60, 50); ss.R(60, 50, 130, 50, {lab:'R_s'});
 ss.wire(130, 50, 260, 50); ss.node(170, 50); ss.node(260, 50); ss.term(150, 50);
 ss.R(200, 50, 200, 190, {lab:'R_b'}); ss.wire(170, 50, 200, 50); ss.R(260, 50, 260, 190, {lab:'r_{be}'});
-ss.ccs(380, 50, 380, 190, {lab:'βi_b', side:'l'}); ss.wire(380, 50, 540, 50); ss.R(460, 50, 460, 190, {lab:'R_c'}); ss.R(540, 50, 540, 190, {lab:'R_L'});
+ss.ccs(380, 50, 380, 190, {lab:'βi_b', side:'r'}); ss.wire(380, 50, 540, 50); ss.R(460, 50, 460, 190, {lab:'R_c'}); ss.R(540, 50, 540, 190, {lab:'R_L'});
 ss.node(460, 50); ss.node(460, 190); ss.wire(40, 170, 40, 190, 600, 190); ss.node(200, 190); ss.node(260, 190); ss.node(380, 190);
-ss.line(540, 50, 600, 50); ss.term(600, 50); ss.term(600, 190); ss.text(606, 125, 'u_o', 't');
+ss.line(540, 50, 600, 50); ss.term(600, 50); ss.term(600, 190); ss.port(600, 50, 190, 'u_o', 'r');
 ss.text(150, 38, 'u_i', 't', 'middle'); ss.arrow(275, 70, 275, 100, 'i_b', 'red', 281, 90);
 ss.text(185, 215, '←  R_i = R_b // r_{be}', 'tval'); ss.text(470, 215, 'R_o = R_c  →', 'tval');
 ss.text(255, 30, 'b', 'tb'); ss.text(375, 30, 'c', 'tb'); ss.text(320, 205, 'e', 'tb');
@@ -595,17 +612,17 @@ function ceSSV(id, o){
   ss.vs(40, 90, 40, 170, {lab:'u_s', val:o.us, side:'l'}); ss.wire(40, 90, 40, 50, 60, 50); ss.R(60, 50, 130, 50, {lab:'R_s', val:'0.5kΩ'});
   ss.wire(130, 50, 260, 50); ss.node(170, 50); ss.node(260, 50); ss.term(150, 50);
   ss.R(200, 50, 200, 190, {lab:'R_b', val:'300kΩ', side:'l'}); ss.wire(170, 50, 200, 50); ss.R(260, 50, 260, 190, {lab:'r_{be}', val:'0.85kΩ'});
-  ss.ccs(380, 50, 380, 190, {lab:'βi_b', side:'l'}); ss.wire(380, 50, 540, 50); ss.R(460, 50, 460, 190, {lab:'R_c', val:'2kΩ'}); ss.R(540, 50, 540, 190, {lab:'R_L', val:'2kΩ'});
+  ss.ccs(380, 50, 380, 190, {lab:'βi_b', side:'r'}); ss.wire(380, 50, 540, 50); ss.R(460, 50, 460, 190, {lab:'R_c', val:'2kΩ'}); ss.R(540, 50, 540, 190, {lab:'R_L', val:'2kΩ'});
   ss.node(460, 50); ss.node(460, 190); ss.node(540, 50); ss.node(540, 190); ss.wire(40, 170, 40, 190, 600, 190); ss.node(200, 190); ss.node(260, 190); ss.node(380, 190);
-  ss.line(540, 50, 600, 50); ss.term(600, 50); ss.term(600, 190); ss.text(610, 125, o.uo, 'tval');
+  ss.line(540, 50, 600, 50); ss.term(600, 50); ss.term(600, 190); ss.port(600, 50, 190, o.uo, 'r', 'tval');
   ss.text(156, 18, o.ui, 'tval'); ss.arrow(275, 70, 275, 100, '', 'red'); ss.text(282, 90, o.ib, 'tred');
   ss.text(255, 36, 'b', 'tb'); ss.text(375, 36, 'c', 'tb'); ss.text(320, 206, 'e', 'tb');
   (o.notes || []).forEach(function(t, i){ ss.text(40, 236 + 20 * i, t[0], t[1] || 'tval'); });
 }
 NUMFIG.dvAu = function(ID){ ceSSV(ID, {us:'10 mV', ui:'u_i = 6.3 mV', ib:'i_b = 7.4 μA', uo:'u_o = −0.59 V',
   notes:[['R_s 和 R_i = 300 // 0.85 ≈ 0.85 kΩ 分压：u_i = 10 × 0.85 / 1.35 ≈ 6.3 mV'], ['i_b = 6.3 mV ÷ 0.85 kΩ ≈ 7.4 μA，流过 R_c // R_L = 1 kΩ：u_o ≈ −0.59 V'], ['A_u = −0.59 V ÷ 6.3 mV ≈ −94，A_{us} = −0.59 V ÷ 10 mV ≈ −59', 'tred']]}); };
-ceSSV('exSupD', {ui:'R_i ≈ 0.85 kΩ', ib:'i_b', uo:'R_o = 2 kΩ',
-  notes:[['r_{be} = 200 + 81 × 26 / 3.24 ≈ 850 Ω；R_L\' = 2 // 2 = 1 kΩ'], ['A_u = −80 × 1 / 0.85 ≈ −94；A_{us} = −94 × 0.85 / 1.35 ≈ −59', 'tred']]});
+ceSSV('exSupD', {ui:'u_i', ib:'i_b', uo:'u_o',
+  notes:[['r_{be} = 200 + 81 × 26 / 3.24 ≈ 850 Ω；R_L\' = 2 // 2 = 1 kΩ；R_i = R_b // r_{be} ≈ 0.85 kΩ，R_o = R_c = 2 kΩ'], ['A_u = −80 × 1 / 0.85 ≈ −94；A_{us} = −94 × 0.85 / 1.35 ≈ −59', 'tred']]});
 /* load line: Rb = 300k (active) vs 100k (saturated) */
 (function(){
   var p = new Plot('exSatD', {x:60, y:20, w:520, h:250}, [0, 13], [0, 11]);

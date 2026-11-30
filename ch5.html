@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第5章 差分式放大电路 · 模电讲义</title>
 <link rel="stylesheet" href="assets/katex/katex.min.css">
-<link rel="stylesheet" href="assets/style.css?v=20261129">
+<link rel="stylesheet" href="assets/style.css?v=20261130">
 </head>
 <body>
 <div class="layout">
@@ -286,7 +286,7 @@
 
 <script src="assets/katex/katex.min.js"></script>
 <script src="assets/katex/auto-render.min.js"></script>
-<script src="assets/common.js?v=20261129"></script>
+<script src="assets/common.js?v=20261130"></script>
 <script>
 (function(){
 /* ---------- drift ---------- */
@@ -306,9 +306,9 @@ function pair(id, o){
   s.R(t1.c[0], 40, t1.c[0], 100, {lab:'R_C', val:o.rcv, side:'l'}); s.R(t2.c[0], 40, t2.c[0], 100, {lab:'R_C', val:o.rcv}); s.node(t2.c[0], 40);
   s.line(t1.c[0], 100, t1.c[0], t1.c[1]); s.line(t2.c[0], 100, t2.c[0], t2.c[1]); s.node(t1.c[0], 112); s.node(t2.c[0], 112);
   if (o.rl) s.R(t1.c[0], 112, t2.c[0], 112, {lab:'R_L', val:o.rl});
-  else if (o.out !== false){ s.line(t1.c[0], 112, 290, 112); s.line(t2.c[0], 112, 350, 112); s.term(290, 112); s.term(350, 112); s.pm(278, 128, '+'); s.pm(362, 128, '-'); s.text(320, 117, 'u_o', 'tred', 'middle'); }
+  else if (o.out !== false){ s.line(t1.c[0], 112, 290, 112); s.line(t2.c[0], 112, 350, 112); s.term(290, 112); s.term(350, 112); s.pm(278, 128, '+'); s.pm(362, 128, '-'); s.text(320, 117, 'u_o', 't', 'middle'); }
   s.wire(t1.e[0], t1.e[1], t1.e[0], 232, t2.e[0], 232, t2.e[0], t2.e[1]); s.node(320, 232);
-  if (o.cs){ var t3 = s.bjt(304, 272, {lab:'T_3', circle:true}); s.line(320, 232, t3.c[0], t3.c[1] < 232 ? 232 : t3.c[1]); s.line(t3.c[0], 232, t3.c[0], t3.c[1]);
+  if (o.cs){ var t3 = s.bjt(304, 272, {lab:'T_3'}); s.line(320, 232, t3.c[0], t3.c[1] < 232 ? 232 : t3.c[1]); s.line(t3.c[0], 232, t3.c[0], t3.c[1]);
     s.line(t3.e[0], t3.e[1], t3.e[0], 315); s.text(t3.e[0] + 8, 315, o.vee || '−V_{EE}', 't'); s.line(t3.b[0], t3.b[1], 240, t3.b[1]); s.text(236, t3.b[1] + 4, '偏置', 'ts', 'end'); s.text(380, 262, 'r_{ce3} ≈ 1MΩ', 'tval'); }
   else { s.R(320, 232, 320, 295, {lab:o.reLab || 'R_E', val:o.reVal, side:o.reSide}); s.term(320, 300); s.line(320, 295, 320, 300); s.text(330, 312, o.vee || '−V_{EE}', 't'); }
   s.R(t1.b[0], y, 120, y, {lab:'R_B', val:o.rbv}); s.R(t2.b[0], y, 520, y, {lab:'R_B', val:o.rbv}); s.term(120, y); s.term(520, y);
@@ -356,11 +356,11 @@ modeDraw('dmode', true); modeDraw('cmode', false);
 
 /* ---------- half-circuit small signal ---------- */
 var hs = new Sch('halfSS');
-hs.term(40, 50); hs.text(30, 55, 'B_1 侧输入', 'ts', 'end'); hs.R(40, 50, 140, 50, {lab:'R_B'}); hs.wire(140, 50, 220, 50); hs.text(220, 38, 'B_1', 'tb', 'middle');
+hs.term(40, 50); hs.R(40, 50, 140, 50, {lab:'R_B'}); hs.wire(140, 50, 220, 50); hs.text(220, 38, 'B_1', 'tb', 'middle');
 hs.R(220, 50, 220, 170, {lab:'r_{be}'}); hs.ccs(360, 50, 360, 170, {lab:'βi_{b1}', side:'l'}); hs.wire(360, 50, 520, 50); hs.R(460, 50, 460, 170, {lab:'R_C'}); hs.node(460, 50);
 hs.wire(40, 170, 520, 170); hs.term(40, 170); hs.term(520, 50); hs.term(520, 170); hs.node(220, 170); hs.node(360, 170); hs.node(460, 170);
 hs.text(360, 38, 'C_1', 'tb', 'middle'); hs.text(306, 194, 'E（差模时为交流地）', 'tval'); hs.gnd(290, 170);
-hs.text(30, 115, 'u_{i1}', 't', 'end'); hs.text(530, 115, 'u_{od1}', 't'); hs.arrow(168, 64, 204, 64, 'i_{b1}', 'red', 172, 84);
+hs.port(40, 50, 170, 'u_{i1}', 'l'); hs.port(520, 50, 170, 'u_{od1}', 'r'); hs.arrow(168, 64, 204, 64, 'i_{b1}', 'red', 172, 84);
 
 /* ---------- current mirror ---------- */
 var mr = new Sch('mirror'), a1 = mr.bjt(110, 150, {flip:true, lab:'T_1'}), a2 = mr.bjt(210, 150, {lab:'T_2'});
@@ -424,14 +424,14 @@ function dbLine(id, lo, hi, step, pts, msg){
 /* half circuit, small-signal: o.rb, o.rbe, o.rc, o.rl, o.re (emitter resistor, common mode) */
 function halfSS2(id, o){
   var s = new Sch(id), yb = o.re ? 240 : 170, xo = o.rl ? 600 : 540;
-  s.term(40, 50); s.term(40, yb); s.text(30, 55, o.uin, 't', 'end');
+  s.term(40, 50); s.term(40, yb); s.port(40, 50, yb, o.uin, 'l');
   if (o.rb){ s.R(40, 50, 140, 50, {lab:'R_B', val:o.rb}); s.wire(140, 50, 220, 50); } else s.wire(40, 50, 220, 50);
   s.text(220, 36, 'B', 'tb', 'middle'); s.node(220, 50);
   s.R(220, 50, 220, 170, {lab:'r_{be}', val:o.rbe}); s.ccs(360, 50, 360, 170, {lab:'βi_b', side:'l'});
   s.wire(360, 50, xo, 50); s.text(360, 36, 'C', 'tb', 'middle'); s.node(360, 50);
   s.R(460, 50, 460, yb, {lab:o.rcLab || 'R_C', val:o.rc}); s.node(460, 50); s.node(460, yb);
   if (o.rl){ s.R(540, 50, 540, yb, {lab:o.rlLab || 'R_L', val:o.rl}); s.node(540, 50); s.node(540, yb); }
-  s.term(xo, 50); s.term(xo, yb); s.text(xo + 10, (50 + yb) / 2 + 5, o.uout, 'tval');
+  s.term(xo, 50); s.term(xo, yb); s.port(xo, 50, yb, o.uout, 'r');
   if (o.re){ s.wire(220, 170, 360, 170); s.node(220, 170); s.node(290, 170); s.node(360, 170); s.R(290, 170, 290, yb, {lab:o.reLab || '2R_E', val:o.re}); s.text(232, 160, 'E', 'tb'); }
   else s.text(290, 162, 'E（交流地）', 'tval', 'middle');
   s.wire(40, yb, xo, yb); s.gnd(150, yb);
@@ -541,9 +541,9 @@ NUMFIG.dvWid = function(ID){
 })();
 decBars('ex1d', 12, -4);
 dbLine('ex2d', -4, 5, 1, [[2e-4, '|A_{uc}| = 2×10^{−4}'], [1e4, '|A_{ud}| = 10^{4}']], '相差 5×10^{7} 倍 = 154 dB');
-halfSS2('ex3a', {uin:'u_{id}/2', rbe:'2kΩ', rc:'5kΩ', ib:'i_b', uout:'单出 A_{ud} = −62.5', notes:[['差模半电路：E 交流接地，单端输出 = −βR_C/(2r_{be}) = −50 × 5 / 4']]});
-halfSS2('ex3b', {uin:'u_{ic}', rbe:'2kΩ', rc:'5kΩ', re:'20kΩ', ib:'i_b', uout:'A_{uc} ≈ −0.25', notes:[['共模半电路：E 接 2R_e = 20 kΩ，A_{uc} ≈ −R_c / 2R_e = −5/20']]});
-halfSS2('ex4d', {uin:'u_{ic}', rbe:'2kΩ', rc:'5kΩ', re:'2MΩ', reLab:'2r_o', ib:'i_b', uout:'A_{uc} ≈ −0.0025', notes:[['恒流源的 r_o = 1 MΩ 代替 R_e：A_{uc} ≈ −5 kΩ / 2 MΩ，比例 3 的 −0.25 小 100 倍']]});
+halfSS2('ex3a', {uin:'u_{id}/2', rbe:'2kΩ', rc:'5kΩ', ib:'i_b', uout:'u_{o1}', notes:[['差模半电路：E 交流接地，单端输出 A_{ud} = −βR_C/(2r_{be}) = −50 × 5 / 4 = −62.5']]});
+halfSS2('ex3b', {uin:'u_{ic}', rbe:'2kΩ', rc:'5kΩ', re:'20kΩ', ib:'i_b', uout:'u_{oc1}', notes:[['共模半电路：E 接 2R_e = 20 kΩ，A_{uc} ≈ −R_c / 2R_e = −5/20 = −0.25']]});
+halfSS2('ex4d', {uin:'u_{ic}', rbe:'2kΩ', rc:'5kΩ', re:'2MΩ', reLab:'2r_o', ib:'i_b', uout:'u_{oc1}', notes:[['恒流源的 r_o = 1 MΩ 代替 R_e：A_{uc} ≈ −5 kΩ / 2 MΩ = −0.0025，比例 3 的 −0.25 小 100 倍']]});
 (function(){
   var r = pair('ex5d', {cs:true, vcc:'+15 V', vee:'−15 V', rcv:'5kΩ', rl:'10kΩ', u1:'0 V', u2:'0 V'}), s = r.s;
   s.text(228, 128, 'V_{C1} = 10 V', 'tval', 'end'); s.text(412, 128, 'V_{C2} = 10 V', 'tval');
@@ -551,7 +551,7 @@ halfSS2('ex4d', {uin:'u_{ic}', rbe:'2kΩ', rc:'5kΩ', re:'2MΩ', reLab:'2r_o', i
   s.arrow(250, 50, 250, 84, '', 'red'); s.text(256, 72, 'I_C = 1 mA', 'tred');
   s.text(20, 345, 'R_L 两端都是 10 V，没有电流：静态时 R_L 不影响 Q 点', 'ts');
 })();
-halfSS2('ex6d', {uin:'u_{id}/2', rbe:'2.41kΩ', rc:'5kΩ', rl:'5kΩ', rlLab:'R_L/2', ib:'i_b', uout:'A_{ud} = −83',
+halfSS2('ex6d', {uin:'u_{id}/2', rbe:'2.41kΩ', rc:'5kΩ', rl:'5kΩ', rlLab:'R_L/2', ib:'i_b', uout:'u_{od1}',
   notes:[['r_{be} = 300 + 81 × 26/1 ≈ 2.41 kΩ；R_L\' = 5 // 5 = 2.5 kΩ'], ['A_{ud} = −80 × 2.5 / 2.41 ≈ −83']]});
 decBars('ex7d', 20, 10);
 (function(){
@@ -561,8 +561,8 @@ decBars('ex7d', 20, 10);
   s.text(330, 248, 'V_E = −0.7 V', 'tval'); s.arrow(336, 254, 336, 290, '', 'red'); s.text(342, 278, 'I_{Re} = 1 mA', 'tred');
   s.text(20, 345, 'I_C = (6 − 3.5) V ÷ 5 kΩ = 0.5 mA；R_e = (−0.7 + 6) V ÷ 1 mA = 5.3 kΩ；U_{CEQ} = 4.2 V', 'tval');
 })();
-halfSS2('ex9a', {uin:'u_{id}/2', rbe:'2kΩ', rc:'10kΩ', rl:'10kΩ', ib:'i_b', uout:'A_{ud} = −75', notes:[['差模（单出）：R_L\' = 10 // 10 = 5 kΩ，A_{ud} = −60 × 5 / (2 × 2) = −75']]});
-halfSS2('ex9b', {uin:'u_{ic}', rbe:'2kΩ', rc:'10kΩ', rl:'10kΩ', re:'20kΩ', ib:'i_b', uout:'A_{uc} ≈ −0.245', notes:[['共模：A_{uc} = −60 × 5 / (2 + 61 × 20) ≈ −0.245；K_{CMR} = 75 / 0.245 ≈ 306']]});
+halfSS2('ex9a', {uin:'u_{id}/2', rbe:'2kΩ', rc:'10kΩ', rl:'10kΩ', ib:'i_b', uout:'u_o', notes:[['差模（单出）：R_L\' = 10 // 10 = 5 kΩ，A_{ud} = −60 × 5 / (2 × 2) = −75']]});
+halfSS2('ex9b', {uin:'u_{ic}', rbe:'2kΩ', rc:'10kΩ', rl:'10kΩ', re:'20kΩ', ib:'i_b', uout:'u_{oc}', notes:[['共模：A_{uc} = −60 × 5 / (2 + 61 × 20) ≈ −0.245；K_{CMR} = 75 / 0.245 ≈ 306']]});
 chain('ex10d', [['r_{be}', ''], ['R_w/2', '']], {b1:'b_1', b2:'b_2', e:'E（交流地）', ib:'i_b',
   notes:[['R_{id} = 2[r_{be} + (1 + β)R_w/2]：R_w/2 中流的是 (1 + β)i_b，折算到基极回路要乘 (1 + β)']]});
 initPage(5);
