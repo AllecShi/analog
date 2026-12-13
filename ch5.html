@@ -6,6 +6,7 @@
 <title>第5章 差分式放大电路 · 模电讲义</title>
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/style.css?v=20261130">
+<link rel="stylesheet" href="assets/study.css?v=20261214c">
 </head>
 <body>
 <div class="layout">
@@ -186,7 +187,7 @@
 <div class="panel fig"><svg id="tf" class="wide" viewBox="0 0 640 280" role="img" aria-label="差放传输特性"></svg>
 <div class="cap">\(u_{od}=f(u_{id})\)：只有在 \(|u_{id}|\) 很小（约 ±\(V_T\)，几十 mV 以内）时是线性的；输入再大，一管截止，全部电流流进另一管，输出饱和。这就是“小信号”放大的范围，也是运放能做比较器（第 6 章）的基础。</div></div>
 
-<h2 id="examples"><span class="n">例题</span>重点例题精讲 <a class="src" data-s="67"></a></h2>
+<h2 id="examples"><span class="n">例题</span>例题精讲 <a class="src" data-s="67"></a></h2>
 <div class="ex"><div class="exh"><span class="tag">例 1</span>输入信号分解 <a class="src" data-s="68"></a></div>
 <p>\(u_{i1}=12\,\mathrm{mV}\)，\(u_{i2}=-4\,\mathrm{mV}\)。求差模、共模分量；若 \(A_{ud}=-80\)、\(A_{uc}=-0.1\)（单出），求输出。</p>
 <details class="figfold"><summary>配图：输入分解（含解答数值）</summary><div class="fig"><svg id="ex1d" class="wide" viewBox="0 0 640 230" role="img" aria-label="数值示例"></svg></div></details>
@@ -568,5 +569,7 @@ chain('ex10d', [['r_{be}', ''], ['R_w/2', '']], {b1:'b_1', b2:'b_2', e:'E（交�
 initPage(5);
 })();
 </script>
+<script src="assets/lessons.js?v=20261214c"></script>
+<script src="assets/study.js?v=20261214c"></script>
 </body>
 </html>
